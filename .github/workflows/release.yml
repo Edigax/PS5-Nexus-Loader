@@ -1,0 +1,94 @@
+name: Release PS5 Nexus Loader
+
+on:
+  push:
+    tags:
+      - 'ps5-nexus-loader-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. ps5-nexus-loader-v1.0.0)'
+        required: true
+        default: 'ps5-nexus-loader-v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine release tag & metadata
+        id: meta
+        run: |
+          VERSION=$(grep '#define AUTOLOADER_VERSION' include/autoloader.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="ps5-nexus-loader-v${VERSION}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build via Docker
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./build_release.sh
+
+      - name: Fix permissions for build artifacts
+        run: sudo chown -R $USER:$USER .
+
+      - name: Prepare versioned ELF & checksums
+        id: pkg
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          OUT="ps5-nexus-loader-v${VERSION}.elf"
+          if [ ! -f "$OUT" ]; then
+            mv ps5-nexus-loader-v*.elf "$OUT" 2>/dev/null || mv autoloader_v*.elf "$OUT"
+          fi
+          sha256sum "$OUT" > sha256sums.txt
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Delete previous releases and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          OUT: ${{ steps.pkg.outputs.file }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          for OLD in $(gh release list --limit 50 --json tagName --jq '.[].tagName'); do
+            if [ "$OLD" != "$TAG" ]; then
+              gh release delete "$OLD" --yes --cleanup-tag || true
+            fi
+          done
+          cat <<EOF > release_notes.md
+          ## PS5 Nexus Loader ${TAG}
+
+          Automatic pre-configured payload runner ELF with bundled **PS5 Nexus Manager**.
+
+          ### Assets
+          - \`${OUT}\` — Self-contained PS5 Nexus Loader ELF
+          - \`sha256sums.txt\` — SHA-256 checksum
+
+          \`\`\`
+          $(cat sha256sums.txt)
+          \`\`\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file release_notes.md
+            gh release upload "$TAG" "$OUT" sha256sums.txt --clobber
+          else
+            gh release create "$TAG" "$OUT" sha256sums.txt \
+              --target "$GITHUB_SHA" \
+              --title "$TAG" \
+              --notes-file release_notes.md
+          fi
