@@ -6,8 +6,8 @@
 #   ./build_release.sh -d           # same as above
 #   ./build_release.sh --download-deps
 #   ./build_release.sh -b           # build pldmgr from source (uses pldmgr's own Docker)
-#   ./build_release.sh --build-deps
-set -e
+#   MANAGER_SOURCE_DIR=/path/to/PS5-Nexus-Manager ./build_release.sh --build-deps
+set -euo pipefail
 cd "$(dirname "$0")"
 
 # -----------------------------------------------------------------------
@@ -52,49 +52,23 @@ echo "=== PS5 Nexus Loader v${VERSION} (${SHORT_HASH}) ==="
 # -----------------------------------------------------------------------
 # Step 1: Obtain pldmgr.elf
 # -----------------------------------------------------------------------
+# Both build paths target the same explicit Manager version.
+MANAGER_VERSION="1.0.1"
 if [ "$DEP_ACTION" = "build" ]; then
-    echo "[1/3] Building pldmgr from source (uses pldmgr's own Docker image)..."
-
-    if [ ! -e "third_party/ps5-payload-manager/.git" ]; then
-        echo "      Error: ps5-payload-manager submodule not initialised."
-        echo "      Run: git submodule update --init --recursive"
+    SOURCE_DIR="${MANAGER_SOURCE_DIR:-}"
+    if [ -z "$SOURCE_DIR" ] || [ ! -f "$SOURCE_DIR/build_release.sh" ]; then
+        echo "Set MANAGER_SOURCE_DIR to a checkout of PS5-Nexus-Manager v${MANAGER_VERSION}."
         exit 1
     fi
-
-    (cd third_party/ps5-payload-manager && ./build_release.sh)
-
-    PLDMGR_ELF=$(ls third_party/ps5-payload-manager/ps5-nexus-manager-v*.elf third_party/ps5-payload-manager/nexus-manager-v*.elf third_party/ps5-payload-manager/pldmgr_v*.elf 2>/dev/null | head -n 1)
-    if [ -z "$PLDMGR_ELF" ]; then
-        echo "      Error: pldmgr build succeeded but no versioned ELF found."
-        exit 1
+    SOURCE_DIR="$(cd "$SOURCE_DIR" && pwd)"
+    SOURCE_VERSION=$(sed -n 's/^#define MENU_VERSION "\([^"]*\)"/\1/p' "$SOURCE_DIR/include/pldmgr.h")
+    if [ "$SOURCE_VERSION" != "$MANAGER_VERSION" ]; then
+        echo "Expected Manager $MANAGER_VERSION, found $SOURCE_VERSION"; exit 1
     fi
-
-    cp "$PLDMGR_ELF" pldmgr.elf
-    echo "      pldmgr.elf obtained from source build: $(basename "$PLDMGR_ELF")"
-
+    (cd "$SOURCE_DIR" && bash ./build_release.sh)
+    python3 tools/fetch_manager.py --local "$SOURCE_DIR/ps5-nexus-manager-v${MANAGER_VERSION}.elf"
 else
-    echo "[1/3] Downloading pre-built PS5 Nexus Manager ELF from GitHub releases..."
-
-    AUTH_ARGS=()
-    if [ -n "${GITHUB_TOKEN:-}" ]; then
-        AUTH_ARGS=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-    fi
-
-    PLDMGR_URL=$(curl -s "${AUTH_ARGS[@]}" https://api.github.com/repos/Edigax/PS5-Nexus-Manager/releases/latest \
-        | grep "browser_download_url" \
-        | grep -E 'ps5-nexus-manager-v.*\.elf"|nexus-manager-v.*\.elf"|pldmgr_v.*\.elf"' \
-        | head -n 1 \
-        | sed 's/.*"browser_download_url": "\(.*\)".*/\1/')
-
-    if [ -z "$PLDMGR_URL" ]; then
-        echo "      Error: Could not find pldmgr release URL."
-        echo "      Try running with -b to build from source instead."
-        exit 1
-    fi
-
-    echo "      Downloading: $PLDMGR_URL"
-    curl -L -o pldmgr.elf "$PLDMGR_URL"
-    echo "      pldmgr.elf downloaded."
+    python3 tools/fetch_manager.py
 fi
 
 # -----------------------------------------------------------------------
