@@ -53,7 +53,7 @@ echo "=== PS5 Nexus Loader v${VERSION} (${SHORT_HASH}) ==="
 # Step 1: Obtain pldmgr.elf
 # -----------------------------------------------------------------------
 # Both build paths target the same explicit Manager version.
-MANAGER_VERSION="1.0.1"
+MANAGER_VERSION="1.0.0"
 if [ "$DEP_ACTION" = "build" ]; then
     SOURCE_DIR="${MANAGER_SOURCE_DIR:-}"
     if [ -z "$SOURCE_DIR" ] || [ ! -f "$SOURCE_DIR/build_release.sh" ]; then

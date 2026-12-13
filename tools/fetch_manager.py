@@ -8,7 +8,7 @@ import re
 import tempfile
 import urllib.request
 
-VERSION = "1.0.1"
+VERSION = "1.0.0"
 ASSET = f"ps5-nexus-manager-v{VERSION}.elf"
 BASE = f"https://github.com/Edigax/PS5-Nexus-Manager/releases/download/ps5-nexus-manager-v{VERSION}"
 ROOT = Path(__file__).resolve().parents[1]
