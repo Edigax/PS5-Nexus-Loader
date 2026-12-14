@@ -4,13 +4,13 @@
  * ps5-autoloader — version & config
  * ----------------------------------------------------------------------- */
 
-#define AUTOLOADER_VERSION "1.0.0"
+#define AUTOLOADER_VERSION "1.0.1"
 
 /* Port that elfldr (socksrv) listens on for incoming ELF payloads */
 #define ELFLDR_PORT 9021
 
 /* Config file looked for inside each search base */
-#define AUTOLOAD_CONFIG_SUBPATH "ps5_autoloader/autoload.txt"
+#define AUTOLOAD_CONFIG_SUBPATH "nexus_autoloader/autoload.txt"
 
 /* Fallback search base when no USB config is found */
 #define DATA_BASE "/data"

@@ -137,7 +137,7 @@ void try_sync_usb_to_data(const char *config_path) {
     if (last_slash) *last_slash = '\0';
     else return;
 
-    const char *rel_dir = strstr(usb_dir, "ps5_autoloader");
+    const char *rel_dir = strstr(usb_dir, "nexus_autoloader");
     if (!rel_dir) return;
 
     snprintf(data_dir, sizeof(data_dir), "%s/%s", DATA_BASE, rel_dir);

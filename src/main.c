@@ -36,7 +36,7 @@
 /* -----------------------------------------------------------------------
  * find_autoload_config
  *
- * Searches for ps5_autoloader/autoload.txt in order:
+ * Searches for nexus_autoloader/autoload.txt in order:
  *   /mnt/usb0 .. /mnt/usb7  (highest priority)
  *   /data                   (fallback)
  *
@@ -49,7 +49,7 @@ static int find_autoload_config(char *out_buf, size_t out_size) {
     /* Check Title ID specific paths first if we have a title ID */
     if (g_entry_point_id[0] != '\0') {
         for (int i = 0; i < USB_COUNT; i++) {
-            snprintf(out_buf, out_size, "%s/ps5_autoloader_%s/autoload.txt", USB_BASES[i], g_entry_point_id);
+            snprintf(out_buf, out_size, "%s/nexus_autoloader_%s/autoload.txt", USB_BASES[i], g_entry_point_id);
             if (stat(out_buf, &st) == 0) {
                 printf("[autoloader] Found config on USB%d: %s\n", i, out_buf);
                 fflush(stdout);
@@ -57,7 +57,7 @@ static int find_autoload_config(char *out_buf, size_t out_size) {
             }
         }
 
-        snprintf(out_buf, out_size, "%s/ps5_autoloader_%s/autoload.txt", DATA_BASE, g_entry_point_id);
+        snprintf(out_buf, out_size, "%s/nexus_autoloader_%s/autoload.txt", DATA_BASE, g_entry_point_id);
         if (stat(out_buf, &st) == 0) {
             printf("[autoloader] Found config in /data: %s\n", out_buf);
             fflush(stdout);

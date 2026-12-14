@@ -135,7 +135,7 @@ int kill_entry_app(void) {
             }
 
             if (is_match && strcmp(ki->ki_comm, "eboot.bin") == 0) {
-                /* Save the title ID so the autoloader can look for the specific ps5_autoloader_<title_id> config dir */
+                /* Save the title ID so the autoloader can look for the specific nexus_autoloader_<title_id> config dir */
                 strncpy(g_entry_point_id, appinfo.title_id, sizeof(g_entry_point_id) - 1);
                 g_entry_point_id[sizeof(g_entry_point_id) - 1] = '\0';
 
@@ -209,7 +209,7 @@ int kill_disc_player(void) {
         return 0; /* Different app — leave it alone */
     }
 
-    /* Set the killed title ID to 'bdjb' so the autoloader looks for ps5_autoloader_bdjb config dir */
+    /* Set the killed title ID to 'bdjb' so the autoloader looks for nexus_autoloader_bdjb config dir */
     strncpy(g_entry_point_id, "bdjb", sizeof(g_entry_point_id) - 1);
     g_entry_point_id[sizeof(g_entry_point_id) - 1] = '\0';
 
@@ -354,7 +354,7 @@ int handle_browser_app(void) {
         return 0;
     }
 
-    /* Set entry point ID to 'webkit' so autoloader searches ps5_autoloader_webkit */
+    /* Set entry point ID to 'webkit' so autoloader searches nexus_autoloader_webkit */
     strncpy(g_entry_point_id, "webkit", sizeof(g_entry_point_id) - 1);
     g_entry_point_id[sizeof(g_entry_point_id) - 1] = '\0';
 
