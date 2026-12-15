@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. ps5-nexus-loader-v1.0.1)'
+        description: 'Release tag to publish (e.g. ps5-nexus-loader-v1.0.0)'
         required: true
-        default: 'ps5-nexus-loader-v1.0.1'
+        default: 'ps5-nexus-loader-v1.0.0'
 
 permissions:
   contents: write
@@ -71,11 +71,11 @@ jobs:
             fi
           done
           cat <<EOF > release_notes.md
-          > **Beta / Pre-release Warning:** PS5 Nexus Loader is in Beta / Pre-release. Running jailbreak payloads on PS5 may cause system instability, unexpected reboots, or kernel panics.
+          > **Testing Disclaimer:** Please test carefully before relying on new builds. Jailbreak payloads interact with low-level PS5 kernel and system services and may cause system instability or unexpected reboots.
 
           ## PS5 Nexus Loader ${TAG}
 
-          Standalone unified payload runner ELF with bundled **PS5 Nexus Manager** (`nexus_autoloader/autoload.txt`, `/data/nexusmgr`).
+          Standalone 100% offline unified payload runner ELF with bundled **PS5 Nexus Manager** (\`nexus_autoloader/autoload.txt\`, \`/data/nexusmgr\`), keeping your console disconnected and safe from accidental updates.
 
           ### Assets
           - \`${OUT}\` — Self-contained PS5 Nexus Loader ELF
@@ -86,12 +86,11 @@ jobs:
           \`\`\`
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --prerelease --title "$TAG" --notes-file release_notes.md
+            gh release edit "$TAG" --prerelease=false --title "$TAG" --notes-file release_notes.md
             gh release upload "$TAG" "$OUT" sha256sums.txt --clobber
           else
             gh release create "$TAG" "$OUT" sha256sums.txt \
               --target "$GITHUB_SHA" \
-              --prerelease \
               --title "$TAG" \
               --notes-file release_notes.md
           fi

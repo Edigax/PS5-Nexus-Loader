@@ -11,7 +11,7 @@ spec.loader.exec_module(dep)
 
 class DependencyTests(unittest.TestCase):
     def setUp(self):
-        self.data = b"\x7fELFfixture-PLDMGR_VER:1.0.1\0"
+        self.data = b"\x7fELFfixture-PLDMGR_VER:1.0.0\0"
         self.digest = hashlib.sha256(self.data).hexdigest()
     def test_matching_checksum(self):
         self.assertEqual(dep.expected_hash(self.digest + "  " + dep.ASSET), self.digest)
@@ -19,7 +19,7 @@ class DependencyTests(unittest.TestCase):
     def test_reject_checksum_mismatch(self):
         with self.assertRaises(ValueError): dep.validate(self.data, "0" * 64)
     def test_reject_wrong_version(self):
-        with self.assertRaises(ValueError): dep.validate(self.data.replace(b"1.0.1", b"1.0.2"))
+        with self.assertRaises(ValueError): dep.validate(self.data.replace(b"1.0.0", b"1.0.1"))
     def test_reject_non_elf(self):
         with self.assertRaises(ValueError): dep.validate(b"<html>error</html>")
     def test_missing_or_duplicate_checksum(self):
