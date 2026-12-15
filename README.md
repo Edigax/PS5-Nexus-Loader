@@ -36,7 +36,7 @@
 Most users do not need to install this file manually — it is already bundled into [**PS5 Nexus WebKit**](https://github.com/Edigax/PS5-Nexus-WebKit) and [**PS5 Nexus Y2JB**](https://github.com/Edigax/PS5-Nexus-Y2JB).
 
 To update or test standalone:
-1. Download `ps5-nexus-loader-v1.0.0.elf` from [Releases](https://github.com/Edigax/PS5-Nexus-Loader/releases/latest).
+1. Download `ps5-nexus-loader-v1.0.1.elf` from [Releases](https://github.com/Edigax/PS5-Nexus-Loader/releases/latest).
 2. Send it to `127.0.0.1:9021` or `<ps5-ip>:9021` via `elfldr`.
 
 ---
@@ -71,7 +71,7 @@ Requires Docker (`buildx` enabled) and `curl`:
 ./build_release.sh
 ```
 
-Fetches `ps5-nexus-manager-v1.0.0.elf` from `Edigax/PS5-Nexus-Manager` and cross-compiles `ps5-nexus-loader-v1.0.0.elf` inside Docker using `ps5-payload-dev/sdk`.
+Fetches `ps5-nexus-manager-v1.0.1.elf` from `Edigax/PS5-Nexus-Manager` and cross-compiles `ps5-nexus-loader-v1.0.1.elf` inside Docker using `ps5-payload-dev/sdk`.
 
 ---
 
